@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MidwestForge Sales Manager • Iowa Expansion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #0A66C2;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', 'Inter', system_ui, sans-serif;
+            font-weight: 600;
+        }
+
+        .game-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .stat-bar {
+            height: 6px;
+            background: linear-gradient(90deg, #0A66C2, #3B82F6);
+            transition: width 0.3s ease;
+        }
+
+        .territory-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .territory-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        .rep-row {
+            transition: background-color 0.1s ease;
+        }
+
+        .rep-row:hover {
+            background-color: #f8fafc;
+        }
+
+        .metric-value {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .log-entry {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .nav-active {
+            background-color: #0A66C2;
+            color: white;
+            border-radius: 6px;
+        }
+
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #0A66C2, #1E40AF);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .overman {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    <!-- Header -->
+    <div class="game-header border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <div class="w-11 h-11 bg-white rounded-2xl flex items-center justify-center shadow-inner">
+                    <i class="fa-solid fa-industry text-[#0A66C2] text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-display text-3xl font-semibold tracking-tighter">MIDWESTFORGE</h1>
+                    <p class="text-xs text-blue-200 -mt-1">SALES MANAGER SIM • IOWA EXPANSION</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-x-8 text-sm">
+                <!-- Live Stats -->
+                <div class="flex items-center gap-x-6">
+                    <div class="text-center">
+                        <div class="text-xs text-blue-300 stat-label">TURN</div>
+                        <div id="turn-display" class="font-mono text-2xl font-semibold text-white">1 / 20</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-blue-300 stat-label">MARKET SHARE</div>
+                        <div id="market-share" class="font-mono text-2xl font-semibold text-emerald-400">12.4%</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-blue-300 stat-label">ARR</div>
+                        <div id="arr-display" class="font-mono text-2xl font-semibold text-white">$2.84M</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-blue-300 stat-label">LEADERSHIP PTS</div>
+                        <div id="lp-display" class="font-mono text-2xl font-semibold text-amber-400">7</div>
+                    </div>
+                </div>
+                
+                <div class="h-8 w-px bg-slate-700"></div>
+                
+                <div onclick="showSkempModal()" class="flex items-center gap-x-2 bg-slate-900 hover:bg-slate-800 px-4 py-2 rounded-2xl cursor-pointer border border-slate-700">
+                    <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                    <div>
+                        <div class="text-xs text-emerald-300">SKEMP ANALYTICS</div>
+                        <div id="skemp-tier" class="font-semibold text-sm">TIER 1 • BASIC</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 pt-6 pb-12">
+        <!-- Navigation -->
+        <div class="flex gap-x-2 mb-6 border-b border-slate-800 pb-1">
+            <button onclick="switchSection('dashboard')" class="nav-btn px-5 py-2 text-sm font-medium flex items-center gap-x-2 nav-active" data-section="dashboard">
+                <i class="fa-solid fa-tachometer-alt w-4"></i>
+                <span>DASHBOARD</span>
+            </button>
+            <button onclick="switchSection('team')" class="nav-btn px-5 py-2 text-sm font-medium flex items-center gap-x-2 hover:bg-slate-800" data-section="team">
+                <i class="fa-solid fa-users w-4"></i>
+                <span>TEAM</span>
+            </button>
+            <button onclick="switchSection('territories')" class="nav-btn px-5 py-2 text-sm font-medium flex items-center gap-x-2 hover:bg-slate-800" data-section="territories">
+                <i class="fa-solid fa-map-marked w-4"></i>
+                <span>TERRITORIES</span>
+            </button>
+            <button onclick="switchSection('decisions')" class="nav-btn px-5 py-2 text-sm font-medium flex items-center gap-x-2 hover:bg-slate-800" data-section="decisions">
+                <i class="fa-solid fa-lightbulb w-4"></i>
+                <span>DECISIONS</span>
+            </button>
+            <button onclick="switchSection('reports')" class="nav-btn px-5 py-2 text-sm font-medium flex items-center gap-x-2 hover:bg-slate-800" data-section="reports">
+                <i class="fa-solid fa-file-lines w-4"></i>
+                <span>REPORTS</span>
+            </button>
+        </div>
+
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard" class="section active">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Performance Overview -->
+                <div class="lg:col-span-8 bg-slate-900 rounded-3xl p-6 border border-slate-700">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="font-semibold text-xl flex items-center gap-x-3">
+                            <i class="fa-solid fa-chart-line text-blue-400"></i>
+                            <span>PERFORMANCE OVERVIEW</span>
+                        </h3>
+                        <div class="text-xs px-3 py-1 bg-slate-800 rounded-full text-slate-400">MONTH 4 • WEEK 3</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-slate-950 rounded-2xl p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-xs text-slate-400">NEW ARR THIS MONTH</div>
+                                    <div id="new-arr" class="text-3xl font-semibold text-emerald-400 mt-1">$312K</div>
+                                </div>
+                                <i class="fa-solid fa-arrow-trend-up text-emerald-500 text-xl mt-1"></i>
+                            </div>
+                            <div class="text-[10px] text-emerald-400 mt-3">+18% vs last month</div>
+                        </div>
+                        
+                        <div class="bg-slate-950 rounded-2xl p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-xs text-slate-400">NET RETENTION</div>
+                                    <div id="retention" class="text-3xl font-semibold text-white mt-1">91.2%</div>
+                                </div>
+                                <i class="fa-solid fa-handshake text-blue-400 text-xl mt-1"></i>
+                            </div>
+                            <div class="text-[10px] text-emerald-400 mt-3">NPS: 47</div>
+                        </div>
+                        
+                        <div class="bg-slate-950 rounded-2xl p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-xs text-slate-400">ACTIVE REPS</div>
+                                    <div id="active-reps" class="text-3xl font-semibold text-white mt-1">7</div>
+                                </div>
+                                <i class="fa-solid fa-user-tie text-amber-400 text-xl mt-1"></i>
+                            </div>
+                            <div class="text-[10px] text-amber-400 mt-3">2 ramping • 5 productive</div>
+                        </div>
+                        
+                        <div class="bg-slate-950 rounded-2xl p-4">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <div class="text-xs text-slate-400">OVERMAN SHARE</div>
+                                    <div id="overman-share" class="text-3xl font-semibold text-red-400 mt-1">61.8%</div>
+                                </div>
+                                <i class="fa-solid fa-user-secret text-red-400 text-xl mt-1"></i>
+                            </div>
+                            <div class="text-[10px] text-red-400 mt-3">-3.2% this quarter</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="lg:col-span-4 bg-slate-900 rounded-3xl p-6 border border-slate-700 flex flex-col">
+                    <h3 class="font-semibold mb-4 flex items-center gap-x-2">
+                        <i class="fa-solid fa-bolt text-yellow-400"></i>
+                        <span>QUICK ACTIONS</span>
+                    </h3>
+                    
+                    <div class="space-y-3 flex-1">
+                        <button onclick="quickHire()" class="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 transition-colors px-4 py-3 rounded-2xl text-sm">
+                            <div class="flex items-center gap-x-3">
+                                <i class="fa-solid fa-user-plus text-emerald-400"></i>
+                                <span>Hire New Rep</span>
+                            </div>
+                            <span class="text-xs bg-emerald-900 text-emerald-300 px-2 py-0.5 rounded">2 LP</span>
+                        </button>
+                        
+                        <button onclick="switchSection('decisions'); document.getElementById('course-select').focus()" class="w-full flex items-center justify-between bg-slate-800 hover:bg-slate-700 transition-colors px-4 py-3 rounded-2xl text-sm">
+                            <div class="flex items-center gap-x-3">
+                                <i class="fa-solid fa-graduation-cap text-purple-400"></i>
+                                <span>Take Leadership Course</span>
+                            </div>
+                        </button>
+                        
+                        <button onclick="endTurn()" class="w-full mt-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all px-4 py-3.5 rounded-2xl font-semibold flex items-center justify-center gap-x-2 shadow-lg shadow-blue-900/30">
+                            <i class="fa-solid fa-forward"></i>
+                            <span>END MONTH &amp; SIMULATE</span>
+                        </button>
+                    </div>
+                    
+                    <div class="text-[10px] text-center text-slate-500 mt-4">Next special event: <span class="font-medium text-amber-400">Trade Show (Turn 4)</span></div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <div class="mt-6 bg-slate-900 rounded-3xl p-6 border border-slate-700">
+                <h3 class="font-semibold mb-4 flex items-center gap-x-2">
+                    <i class="fa-solid fa-history text-slate-400"></i>
+                    <span>RECENT ACTIVITY</span>
+                </h3>
+                <div id="activity-log" class="space-y-2 text-sm max-h-[180px] overflow-auto pr-2"></div>
+            </div>
+        </div>
+
+        <!-- TEAM SECTION -->
+        <div id="team" class="section">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-semibold text-xl">Your Sales Team <span class="text-xs font-normal text-slate-400">(7 members)</span></h3>
+                <button onclick="showHireModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-sm rounded-2xl flex items-center gap-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Hire Rep</span>
+                </button>
+            </div>
+            
+            <div class="bg-slate-900 rounded-3xl border border-slate-700 overflow-hidden">
+                <table class="w-full">
+                    <thead>
+                        <tr class="bg-slate-800 text-xs text-slate-400">
+                            <th class="px-6 py-3 text-left">REP</th>
+                            <th class="px-4 py-3 text-left">TYPE</th>
+                            <th class="px-4 py-3 text-center">CHARISMA</th>
+                            <th class="px-4 py-3 text-center">EFFICIENCY</th>
+                            <th class="px-4 py-3 text-center">RESILIENCE</th>
+                            <th class="px-4 py-3 text-center">KNOWLEDGE</th>
+                            <th class="px-4 py-3 text-center">STATUS</th>
+                            <th class="px-6 py-3 text-right">ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-table" class="text-sm"></tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4 text-xs text-slate-400 flex items-center gap-x-2">
+                <i class="fa-solid fa-info-circle"></i>
+                <span>Field reps incur 15-25% travel overhead. Phone reps handle 3× volume but convert at 55% the rate of field.</span>
+            </div>
+        </div>
+
+        <!-- TERRITORIES SECTION -->
+        <div id="territories" class="section">
+            <h3 class="font-semibold text-xl mb-4">Iowa Territory Map</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="territories-grid">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="mt-6 bg-slate-900 rounded-3xl p-5 border border-slate-700 text-xs">
+                <div class="flex items-center gap-x-4">
+                    <div class="flex items-center gap-x-2">
+                        <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
+                        <span class="text-emerald-400">Player Share</span>
+                    </div>
+                    <div class="flex items-center gap-x-2">
+                        <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                        <span class="text-red-400">Overman Share</span>
+                    </div>
+                    <div class="flex items-center gap-x-2">
+                        <div class="w-3 h-3 bg-slate-600 rounded-full"></div>
+                        <span class="text-slate-400">Untapped</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DECISIONS SECTION -->
+        <div id="decisions" class="section">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Leadership Courses -->
+                <div class="bg-slate-900 rounded-3xl p-6 border border-slate-700">
+                    <h3 class="font-semibold mb-4 flex items-center gap-x-2">
+                        <i class="fa-solid fa-graduation-cap text-purple-400"></i>
+                        <span>LEADERSHIP COURSES</span>
+                    </h3>
+                    
+                    <div class="space-y-3" id="courses-list">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <div class="text-[10px] text-center text-slate-500 mt-4">Leadership Points refresh based on performance each month.</div>
+                </div>
+                
+                <!-- Skemp &amp; Other Actions -->
+                <div class="bg-slate-900 rounded-3xl p-6 border border-slate-700">
+                    <h3 class="font-semibold mb-4">STRATEGIC ACTIONS</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1.5">SKEMP ANALYTICS TIER</label>
+                            <div class="flex gap-x-2">
+                                <button onclick="upgradeSkemp(1)" class="flex-1 py-2 text-xs rounded-2xl border border-emerald-600 text-emerald-400 hover:bg-emerald-950">Tier 1 (Free)</button>
+                                <button onclick="upgradeSkemp(2)" class="flex-1 py-2 text-xs rounded-2xl border border-emerald-600 text-emerald-400 hover:bg-emerald-950">Tier 2 (+$3K/mo)</button>
+                                <button onclick="upgradeSkemp(3)" class="flex-1 py-2 text-xs rounded-2xl border border-emerald-600 text-emerald-400 hover:bg-emerald-950">Tier 3 (+$8K/mo)</button>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-3 border-t border-slate-700">
+                            <button onclick="fireLowestPerformer()" class="w-full py-3 bg-red-900/30 hover:bg-red-900/50 text-red-400 text-sm rounded-2xl flex items-center justify-center gap-x-2">
+                                <i class="fa-solid fa-user-minus"></i>
+                                <span>FIRE LOWEST PERFORMER (Costs 1 LP + Morale Hit)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTS SECTION -->
+        <div id="reports" class="section">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-xl">Monthly Performance Report</h3>
+                <button onclick="generateFullReport()" class="px-4 py-2 text-xs bg-slate-700 hover:bg-slate-600 rounded-2xl">EXPORT FULL LOG</button>
+            </div>
+            
+            <div class="bg-slate-900 rounded-3xl p-6 border border-slate-700">
+                <div id="report-content" class="prose prose-invert max-w-none text-sm">
+                    <!-- Dynamic report content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Hire Modal -->
+    <div id="hire-modal" onclick="if (event.target.id === 'hire-modal') hideHireModal()" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 rounded-3xl w-full max-w-md border border-slate-700 p-6">
+            <h3 class="text-xl font-semibold mb-5">Hire New Sales Rep</h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-400">REP TYPE</label>
+                    <select id="hire-type" class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-sm mt-1">
+                        <option value="field">Field Sales Rep (Urban • Higher conversion, travel cost)</option>
+                        <option value="phone">Phone Sales Rep (Rural • High volume, lower conversion)</option>
+                        <option value="cs">Customer Success Rep (Retention focus)</option>
+                    </select>
+                </div>
+                
+                <div id="territory-select-container">
+                    <label class="text-xs text-slate-400">ASSIGN TO TERRITORY (Field only)</label>
+                    <select id="hire-territory" class="w-full bg-slate-800 border border-slate-700 rounded-2xl px-4 py-3 text-sm mt-1">
+                        <!-- Populated dynamically -->
+                    </select>
+                </div>
+                
+                <div class="flex gap-x-3 pt-4">
+                    <button onclick="hireRep()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-2xl font-medium">Hire (Costs 2 LP + Onboarding)</button>
+                    <button onclick="hideHireModal()" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-2xl">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="event-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div class="bg-slate-900 rounded-3xl w-full max-w-lg border border-slate-700 p-6 mx-4">
+            <div id="event-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME STATE ====================
+        let gameState = {
+            turn: 1,
+            arr: 2840000,
+            marketShare: 12.4,
+            overmanShare: 65.0,
+            lp: 7,
+            skempTier: 1,
+            totalPotential: 18500000, // Total Iowa TAM
+            newARRThisMonth: 0,
+            retention: 91.2,
+            nps: 47,
+            
+            // Territories
+            territories: [
+                { id: 1, name: "Des Moines Metro", type: "field", potential: 3200000, playerShare: 18.5, travelMultiplier: 1.10, assignedRep: null },
+                { id: 2, name: "Cedar Rapids Metro", type: "field", potential: 2100000, playerShare: 14.2, travelMultiplier: 1.12, assignedRep: null },
+                { id: 3, name: "Quad Cities", type: "field", potential: 1850000, playerShare: 11.8, travelMultiplier: 1.15, assignedRep: null },
+                { id: 4, name: "Sioux City Metro", type: "field", potential: 1420000, playerShare: 9.4, travelMultiplier: 1.18, assignedRep: null },
+                { id: 5, name: "Iowa City Metro", type: "field", potential: 980000, playerShare: 22.1, travelMultiplier: 1.08, assignedRep: null },
+                { id: 6, name: "Ames Corridor", type: "field", potential: 1250000, playerShare: 7.8, travelMultiplier: 1.22, assignedRep: null },
+                { id: 7, name: "Northern Rural", type: "phone", potential: 1650000, playerShare: 6.2, travelMultiplier: 1.0, assignedRep: null },
+                { id: 8, name: "Southern Rural", type: "phone", potential: 1380000, playerShare: 4.9, travelMultiplier: 1.0, assignedRep: null },
+                { id: 9, name: "Eastern Rural", type: "phone", potential: 1120000, playerShare: 5.5, travelMultiplier: 1.0, assignedRep: null }
+            ],
+            
+            // Team
+            team: [
+                { id: 1, name: "Alex Rivera", type: "field", charisma: 8, efficiency: 7, resilience: 6, knowledge: 7, assignedTerritory: 1, rampTurns: 0, morale: 85 },
+                { id: 2, name: "Jordan Hale", type: "field", charisma: 7, efficiency: 8, resilience: 7, knowledge: 6, assignedTerritory: 2, rampTurns: 0, morale: 78 },
+                { id: 3, name: "Taylor Brooks", type: "field", charisma: 6, efficiency: 6, resilience: 8, knowledge: 8, assignedTerritory: 5, rampTurns: 0, morale: 92 },
+                { id: 4, name: "Casey Quinn", type: "phone", charisma: 5, efficiency: 9, resilience: 7, knowledge: 5, assignedTerritory: 7, rampTurns: 0, morale: 81 },
+                { id: 5, name: "Morgan Ellis", type: "cs", charisma: 8, efficiency: 7, resilience: 9, knowledge: 7, assignedTerritory: null, rampTurns: 0, morale: 88 }
+            ],
+            
+            activityLog: [],
+            eventHistory: [],
+            coursesTaken: []
+        };
+
+        // ==================== CORE GAME LOGIC ====================
+        function calculateMonthlyResults() {
+            let totalNewARR = 0;
+            let totalChurnImpact = 0;
+            let fieldBonus = 0;
+            let phoneVolume = 0;
+            
+            // Calculate sales output
+            gameState.team.forEach(rep => {
+                if (rep.rampTurns > 0) {
+                    rep.rampTurns--;
+                    return; // Still ramping
+                }
+                
+                let territory = gameState.territories.find(t => t.id === rep.assignedTerritory);
+                if (!territory && rep.type !== "cs") return;
+                
+                let baseOutput = rep.efficiency * 18500;
+                let charismaMod = (rep.charisma / 10) * 1.15;
+                let knowledgeMod = (rep.knowledge / 10) * 1.08;
+                
+                let output = baseOutput * charismaMod * knowledgeMod;
+                
+                if (rep.type === "field" && territory) {
+                    output *= 1.85; // Field conversion advantage
+                    output *= (1 / territory.travelMultiplier);
+                    fieldBonus += output * 0.12;
+                } else if (rep.type === "phone" && territory) {
+                    output *= 2.9; // Volume advantage
+                    output *= 0.58; // Lower conversion
+                    phoneVolume += output * 0.3;
+                } else if (rep.type === "cs") {
+                    // CS boosts retention
+                    totalChurnImpact += (rep.resilience * 0.35) + (rep.charisma * 0.25);
+                }
+                
+                if (territory) {
+                    totalNewARR += output;
+                }
+            });
+            
+            // Apply Skemp bonuses
+            let skempMultiplier = 1.0;
+            if (gameState.skempTier === 2) skempMultiplier = 1.12;
+            if (gameState.skempTier === 3) skempMultiplier = 1.22;
+            
+            totalNewARR *= skempMultiplier;
+            
+            // Churn calculation
+            let baseChurn = 4.8;
+            let csReduction = Math.min(totalChurnImpact, 3.2);
+            let finalChurn = Math.max(2.1, baseChurn - csReduction);
+            
+            let churnARR = (gameState.arr * (finalChurn / 100));
+            let netARR = totalNewARR - churnARR;
+            
+            gameState.arr = Math.round(gameState.arr + netARR);
+            gameState.newARRThisMonth = Math.round(totalNewARR);
+            gameState.retention = Math.round((100 - finalChurn) * 10) / 10;
+            
+            // Update market share
+            let totalMarket = gameState.totalPotential * (1 + (gameState.turn * 0.012));
+            let playerARRShare = (gameState.arr / totalMarket) * 100;
+            gameState.marketShare = Math.min(78, Math.max(8, Math.round(playerARRShare * 10) / 10));
+            
+            // Overman response
+            let overmanAggression = Math.max(0.4, 1.8 - (gameState.marketShare / 35));
+            gameState.overmanShare = Math.max(42, Math.round((65 - (gameState.marketShare * 0.55)) * 10) / 10);
+            
+            // LP gain
+            let lpGain = 2;
+            if (gameState.newARRThisMonth > 280000) lpGain += 2;
+            if (gameState.retention > 90) lpGain += 1;
+            if (gameState.nps > 45) lpGain += 1;
+            gameState.lp = Math.min(18, gameState.lp + lpGain);
+            
+            // Random event chance
+            if (Math.random() < 0.28) {
+                triggerRandomEvent();
+            }
+            
+            // Scheduled special events
+            if (gameState.turn === 4) {
+                triggerTradeShowEvent();
+            } else if (gameState.turn === 8) {
+                triggerBoardMeeting();
+            } else if (gameState.turn === 12) {
+                triggerAnnualKickoff();
+            }
+            
+            // Update NPS slightly
+            gameState.nps = Math.max(28, Math.min(68, gameState.nps + (Math.random() * 3 - 1.2)));
+            
+            // Ramp morale
+            gameState.team.forEach(rep => {
+                if (rep.morale < 95) rep.morale = Math.min(100, rep.morale + 1.5);
+            });
+            
+            addActivityLog(`Month ${gameState.turn} complete. +$${Math.round(totalNewARR/1000)}K new ARR. Retention ${gameState.retention}%`);
+        }
+
+        function triggerRandomEvent() {
+            const events = [
+                {
+                    title: "Overman Poaching Attempt",
+                    desc: "Dave Overman has made an offer to one of your top performers.",
+                    choices: [
+                        { text: "Counter-offer (+2 LP cost)", effect: () => { gameState.lp = Math.max(0, gameState.lp - 2); gameState.team[0].morale += 12; addActivityLog("Countered Overman's poach. Morale boosted."); } },
+                        { text: "Let them go", effect: () => { 
+                            if (gameState.team.length > 3) {
+                                gameState.team.splice(0, 1);
+                                addActivityLog("Lost a rep to Overman. Team size reduced.");
+                            }
+                        }}
+                    ]
+                },
+                {
+                    title: "Iowa Ag Boom",
+                    desc: "Strong agricultural season is driving manufacturing inquiries.",
+                    choices: [
+                        { text: "Capitalize (+15% leads next month)", effect: () => { addActivityLog("Ag boom event activated. Next month volume boosted."); } }
+                    ]
+                }
+            ];
+            
+            const randomEvent = events[Math.floor(Math.random() * events.length)];
+            showEventModal(randomEvent);
+        }
+
+        function triggerTradeShowEvent() {
+            const event = {
+                title: "Iowa Manufacturing Trade Show",
+                desc: "Major opportunity in Des Moines. Overman will be there with aggressive tactics.",
+                choices: [
+                    { text: "Send top 3 reps (+$420K potential ARR)", effect: () => { 
+                        gameState.newARRThisMonth += 420000; 
+                        gameState.lp += 1;
+                        addActivityLog("Trade show success! Significant pipeline added.");
+                    }},
+                    { text: "Conservative approach (safer but lower upside)", effect: () => { 
+                        gameState.newARRThisMonth += 180000; 
+                        addActivityLog("Trade show attended conservatively.");
+                    }}
+                ]
+            };
+            showEventModal(event);
+        }
+
+        function triggerBoardMeeting() {
+            const event = {
+                title: "Quarterly Board Meeting",
+                desc: "The board is reviewing progress. Underperformance will have consequences.",
+                choices: [
+                    { text: "Present strong results (if market share > 25%)", effect: () => {
+                        if (gameState.marketShare > 25) {
+                            gameState.lp += 4;
+                            addActivityLog("Board impressed. +4 Leadership Points awarded.");
+                        } else {
+                            gameState.lp = Math.max(1, gameState.lp - 3);
+                            addActivityLog("Board expressed concern. Leadership Points reduced.");
+                        }
+                    }},
+                    { text: "Request additional resources", effect: () => { gameState.lp += 1; addActivityLog("Board approved minor support package."); }}
+                ]
+            };
+            showEventModal(event);
+        }
+
+        function triggerAnnualKickoff() {
+            const event = {
+                title: "Annual Sales Kickoff",
+                desc: "Team-building and training event. Morale and skills boost incoming.",
+                choices: [
+                    { text: "Invest in team training", effect: () => {
+                        gameState.team.forEach(r => {
+                            r.charisma = Math.min(10, r.charisma + 0.6);
+                            r.efficiency = Math.min(10, r.efficiency + 0.5);
+                            r.morale = Math.min(100, r.morale + 18);
+                        });
+                        addActivityLog("Team skills and morale significantly improved!");
+                    }}
+                ]
+            };
+            showEventModal(event);
+        }
+
+        function showEventModal(eventData) {
+            const modal = document.getElementById('event-modal');
+            const content = document.getElementById('event-content');
+            
+            let html = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="text-amber-400 text-xs font-medium tracking-widest">SPECIAL EVENT</div>
+                        <h3 class="text-2xl font-semibold mt-1">${eventData.title}</h3>
+                    </div>
+                    <button onclick="hideEventModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
+                </div>
+                <p class="text-slate-300 mb-6">${eventData.desc}</p>
+                
+                <div class="space-y-3">
+            `;
+            
+            eventData.choices.forEach((choice, index) => {
+                html += `
+                    <button onclick="selectEventChoice(${index}, this)" class="w-full text-left px-5 py-3.5 bg-slate-800 hover:bg-slate-700 rounded-2xl flex justify-between items-center text-sm border border-slate-700">
+                        <span>${choice.text}</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                `;
+            });
+            
+            html += `</div>`;
+            content.innerHTML = html;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Store choices for later
+            window.currentEventChoices = eventData.choices;
+        }
+
+        function selectEventChoice(choiceIndex, btnElement) {
+            const modal = document.getElementById('event-modal');
+            const choice = window.currentEventChoices[choiceIndex];
+            
+            if (choice.effect) choice.effect();
+            
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+            
+            // Refresh UI
+            updateUI();
+        }
+
+        function hideEventModal() {
+            const modal = document.getElementById('event-modal');
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        // ==================== UI FUNCTIONS ====================
+        function updateUI() {
+            // Header stats
+            document.getElementById('turn-display').innerHTML = `${gameState.turn} / 20`;
+            document.getElementById('market-share').innerHTML = `${gameState.marketShare.toFixed(1)}%`;
+            document.getElementById('arr-display').innerHTML = `$${(gameState.arr / 1000000).toFixed(2)}M`;
+            document.getElementById('lp-display').innerHTML = gameState.lp;
+            
+            const skempEl = document.getElementById('skemp-tier');
+            if (gameState.skempTier === 1) skempEl.innerHTML = `TIER 1 • BASIC`;
+            else if (gameState.skempTier === 2) skempEl.innerHTML = `TIER 2 • INSIGHTS`;
+            else skempEl.innerHTML = `TIER 3 • ACCELERATOR`;
+            
+            // Dashboard metrics
+            document.getElementById('new-arr').innerHTML = `$${(gameState.newARRThisMonth / 1000).toFixed(0)}K`;
+            document.getElementById('retention').innerHTML = `${gameState.retention}%`;
+            document.getElementById('active-reps').innerHTML = gameState.team.length;
+            document.getElementById('overman-share').innerHTML = `${gameState.overmanShare}%`;
+            
+            // Update team table
+            updateTeamTable();
+            
+            // Update territories
+            updateTerritoriesGrid();
+            
+            // Update courses
+            updateCoursesList();
+            
+            // Update activity log (last 5)
+            const logContainer = document.getElementById('activity-log');
+            logContainer.innerHTML = gameState.activityLog.slice(-5).map(entry => 
+                `<div class="log-entry flex items-start gap-x-2 text-xs py-1"><span class="text-emerald-500">•</span> <span>${entry}</span></div>`
+            ).join('');
+            
+            // Check win condition
+            if (gameState.turn >= 20) {
+                checkWinCondition();
+            }
+        }
+
+        function updateTeamTable() {
+            const tbody = document.getElementById('team-table');
+            tbody.innerHTML = '';
+            
+            gameState.team.forEach((rep, index) => {
+                const territory = gameState.territories.find(t => t.id === rep.assignedTerritory);
+                const territoryName = territory ? territory.name : (rep.type === 'cs' ? 'Company-wide' : 'Unassigned');
+                
+                let statusHTML = '';
+                if (rep.rampTurns > 0) {
+                    statusHTML = `<span class="px-2 py-0.5 text-xs bg-amber-900 text-amber-300 rounded">RAMPING (${rep.rampTurns})</span>`;
+                } else {
+                    statusHTML = `<span class="px-2 py-0.5 text-xs bg-emerald-900 text-emerald-300 rounded">PRODUCTIVE</span>`;
+                }
+                
+                const row = document.createElement('tr');
+                row.className = 'rep-row border-b border-slate-800';
+                row.innerHTML = `
+                    <td class="px-6 py-4">
+                        <div class="font-medium">${rep.name}</div>
+                        <div class="text-[10px] text-slate-400">${territoryName}</div>
+                    </td>
+                    <td class="px-4 py-4">
+                        <span class="inline-block px-2.5 py-0.5 text-xs rounded-full ${rep.type === 'field' ? 'bg-blue-900 text-blue-300' : rep.type === 'phone' ? 'bg-purple-900 text-purple-300' : 'bg-teal-900 text-teal-300'}">
+                            ${rep.type.toUpperCase()}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <div class="flex items-center justify-center gap-x-1">
+                            <div class="w-8 h-1.5 bg-slate-700 rounded"><div class="stat-bar" style="width: ${rep.charisma * 10}%"></div></div>
+                            <span class="font-mono text-xs w-5">${rep.charisma}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <div class="flex items-center justify-center gap-x-1">
+                            <div class="w-8 h-1.5 bg-slate-700 rounded"><div class="stat-bar" style="width: ${rep.efficiency * 10}%"></div></div>
+                            <span class="font-mono text-xs w-5">${rep.efficiency}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <div class="flex items-center justify-center gap-x-1">
+                            <div class="w-8 h-1.5 bg-slate-700 rounded"><div class="stat-bar" style="width: ${rep.resilience * 10}%"></div></div>
+                            <span class="font-mono text-xs w-5">${rep.resilience}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                        <div class="flex items-center justify-center gap-x-1">
+                            <div class="w-8 h-1.5 bg-slate-700 rounded"><div class="stat-bar" style="width: ${rep.knowledge * 10}%"></div></div>
+                            <span class="font-mono text-xs w-5">${rep.knowledge}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 text-center">${statusHTML}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="fireRep(${index})" class="text-xs px-3 py-1 text-red-400 hover:text-red-300">FIRE</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateTerritoriesGrid() {
+            const container = document.getElementById('territories-grid');
+            container.innerHTML = '';
+            
+            gameState.territories.forEach(terr => {
+                const playerPct = terr.playerShare;
+                const overmanPct = Math.max(0, 72 - playerPct * 1.1);
+                const untapped = Math.max(0, 100 - playerPct - overmanPct);
+                
+                const rep = gameState.team.find(r => r.assignedTerritory === terr.id);
+                const repName = rep ? rep.name.split(' ')[0] : 'Unassigned';
+                
+                const div = document.createElement('div');
+                div.className = `territory-card bg-slate-900 border border-slate-700 rounded-3xl p-5 ${terr.type === 'field' ? 'border-l-4 border-l-blue-500' : 'border-l-4 border-l-purple-500'}`;
+                
+                div.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <div class="font-semibold">${terr.name}</div>
+                            <div class="text-xs text-slate-400">${terr.type.toUpperCase()} • $${(terr.potential / 1000000).toFixed(1)}M potential</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-emerald-400 text-sm font-mono">${playerPct.toFixed(1)}%</div>
+                            <div class="text-[9px] text-slate-500">PLAYER</div>
+                        </div>
+                    </div>
+                    
+                    <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4 flex">
+                        <div class="bg-emerald-500" style="width: ${playerPct}%"></div>
+                        <div class="bg-red-500" style="width: ${overmanPct}%"></div>
+                        <div class="bg-slate-600 flex-1"></div>
+                    </div>
+                    
+                    <div class="flex justify-between text-xs items-center">
+                        <div>
+                            <span class="text-slate-400">Rep:</span> <span class="font-medium">${repName}</span>
+                        </div>
+                        ${terr.type === 'field' ? `<div class="text-amber-400 text-xs">Travel: ${(terr.travelMultiplier * 100 - 100).toFixed(0)}%</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateCoursesList() {
+            const container = document.getElementById('courses-list');
+            container.innerHTML = '';
+            
+            const courses = [
+                { name: "Prospecting Blitz", cost: 2, desc: "+22% leads for all teams (1 month)", id: "prospecting" },
+                { name: "Negotiation Edge", cost: 3, desc: "+14% close rate for field reps", id: "negotiation" },
+                { name: "Retention Playbook", cost: 2, desc: "-18% churn +6 NPS (1 quarter)", id: "retention" },
+                { name: "Overman Counter", cost: 4, desc: "Reduce rival effectiveness 22% (1 month)", id: "counter" },
+                { name: "Team Rally", cost: 3, desc: "+1.2 to all stats for 2 months", id: "rally" }
+            ];
+            
+            courses.forEach(course => {
+                const canAfford = gameState.lp >= course.cost;
+                const div = document.createElement('div');
+                div.className = `flex justify-between items-center px-4 py-3 bg-slate-800 rounded-2xl ${canAfford ? 'hover:bg-slate-700 cursor-pointer' : 'opacity-60'}`;
+                
+                div.innerHTML = `
+                    <div class="flex-1">
+                        <div class="font-medium text-sm">${course.name}</div>
+                        <div class="text-xs text-slate-400">${course.desc}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-amber-400 text-xs font-mono">${course.cost} LP</div>
+                        ${canAfford ? 
+                            `<button onclick="takeCourse('${course.id}', ${course.cost}, this)" class="mt-1 text-xs px-3 py-1 bg-purple-600 hover:bg-purple-700 rounded-xl">TAKE</button>` : 
+                            `<div class="text-xs text-red-400 mt-1">NEED ${course.cost - gameState.lp} MORE</div>`}
+                    </div>
+                `;
+                
+                if (canAfford) {
+                    div.onclick = () => takeCourse(course.id, course.cost, div);
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function takeCourse(courseId, cost, element) {
+            if (gameState.lp < cost) return;
+            
+            gameState.lp -= cost;
+            gameState.coursesTaken.push({ id: courseId, turn: gameState.turn });
+            
+            let effectText = '';
+            
+            switch(courseId) {
+                case 'prospecting':
+                    gameState.newARRThisMonth = Math.round(gameState.newARRThisMonth * 1.22);
+                    effectText = 'Prospecting Blitz activated — next month leads boosted.';
+                    break;
+                case 'negotiation':
+                    // Temporary boost stored for simulation
+                    gameState.tempFieldBonus = (gameState.tempFieldBonus || 0) + 14;
+                    effectText = 'Negotiation Edge applied to field team.';
+                    break;
+                case 'retention':
+                    gameState.retention = Math.min(98, gameState.retention + 4.5);
+                    gameState.nps = Math.min(72, gameState.nps + 6);
+                    effectText = 'Retention Playbook deployed. Churn reduced.';
+                    break;
+                case 'counter':
+                    gameState.overmanShare = Math.max(38, gameState.overmanShare - 4.5);
+                    effectText = 'Overman Counter in effect. Rival slowed.';
+                    break;
+                case 'rally':
+                    gameState.team.forEach(r => {
+                        r.charisma = Math.min(10, r.charisma + 1.2);
+                        r.efficiency = Math.min(10, r.efficiency + 1.1);
+                        r.resilience = Math.min(10, r.resilience + 0.9);
+                    });
+                    effectText = 'Team Rally complete. All stats improved!';
+                    break;
+            }
+            
+            addActivityLog(`Took course: ${element.querySelector('.font-medium').innerText} (${cost} LP)`);
+            
+            updateUI();
+            
+            // Visual feedback
+            element.style.transition = 'all 0.2s';
+            element.style.background = '#166534';
+            setTimeout(() => {
+                updateUI();
+            }, 800);
+        }
+
+        function hireRep() {
+            const type = document.getElementById('hire-type').value;
+            const territorySelect = document.getElementById('hire-territory');
+            let territoryId = null;
+            
+            if (type === 'field' && territorySelect.value) {
+                territoryId = parseInt(territorySelect.value);
+            }
+            
+            if (gameState.lp < 2) {
+                alert("Not enough Leadership Points to hire (need 2 LP)");
+                return;
+            }
+            
+            // Check if territory already has a rep
+            if (territoryId) {
+                const existing = gameState.team.find(r => r.assignedTerritory === territoryId);
+                if (existing) {
+                    alert("This territory already has a rep assigned.");
+                    return;
+                }
+            }
+            
+            const firstNames = ["Riley", "Jamie", "Avery", "Cameron", "Drew", "Finley", "Harper", "Kai"];
+            const lastNames = ["Santos", "Patel", "Nguyen", "Kim", "Chen", "Rodriguez", "Thompson", "Washington"];
+            
+            const newRep = {
+                id: Date.now(),
+                name: `${firstNames[Math.floor(Math.random()*firstNames.length)]} ${lastNames[Math.floor(Math.random()*lastNames.length)]}`,
+                type: type,
+                charisma: Math.floor(Math.random() * 4) + 5,
+                efficiency: Math.floor(Math.random() * 4) + 5,
+                resilience: Math.floor(Math.random() * 4) + 5,
+                knowledge: Math.floor(Math.random() * 4) + 5,
+                assignedTerritory: territoryId,
+                rampTurns: 2,
+                morale: 75 + Math.floor(Math.random() * 15)
+            };
+            
+            gameState.team.push(newRep);
+            gameState.lp -= 2;
+            
+            addActivityLog(`Hired ${newRep.name} (${type.toUpperCase()}) — 2 LP spent. Ramping for 2 months.`);
+            
+            hideHireModal();
+            updateUI();
+        }
+
+        function fireRep(index) {
+            if (gameState.team.length <= 3) {
+                alert("You need at least 3 reps to run the business.");
+                return;
+            }
+            
+            const rep = gameState.team[index];
+            if (confirm(`Fire ${rep.name}? This will cost 1 LP and hurt team morale.`)) {
+                gameState.lp = Math.max(0, gameState.lp - 1);
+                
+                // Morale hit to remaining team
+                gameState.team.forEach(r => {
+                    if (r.id !== rep.id) r.morale = Math.max(45, r.morale - 11);
+                });
+                
+                addActivityLog(`Fired ${rep.name}. Team morale impacted.`);
+                gameState.team.splice(index, 1);
+                updateUI();
+            }
+        }
+
+        function quickHire() {
+            document.getElementById('hire-modal').classList.remove('hidden');
+            document.getElementById('hire-modal').classList.add('flex');
+            
+            // Populate territory select
+            const select = document.getElementById('hire-territory');
+            select.innerHTML = '<option value="">-- Select Territory --</option>';
+            
+            gameState.territories.filter(t => t.type === 'field' && !gameState.team.some(r => r.assignedTerritory === t.id))
+                .forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.id;
+                    opt.textContent = t.name;
+                    select.appendChild(opt);
+                });
+            
+            // Show/hide territory selector
+            document.getElementById('territory-select-container').style.display = document.getElementById('hire-type').value === 'field' ? 'block' : 'none';
+            
+            document.getElementById('hire-type').onchange = function() {
+                document.getElementById('territory-select-container').style.display = this.value === 'field' ? 'block' : 'none';
+            };
+        }
+
+        function hideHireModal() {
+            document.getElementById('hire-modal').classList.remove('flex');
+            document.getElementById('hire-modal').classList.add('hidden');
+        }
+
+        function upgradeSkemp(tier) {
+            const cost = tier === 2 ? 3 : tier === 3 ? 8 : 0;
+            
+            if (gameState.skempTier >= tier) {
+                alert("You are already at this tier or higher.");
+                return;
+            }
+            
+            if (gameState.lp < cost) {
+                alert(`Not enough LP. Need ${cost} points.`);
+                return;
+            }
+            
+            gameState.skempTier = tier;
+            gameState.lp -= cost;
+            
+            let tierName = tier === 2 ? "Tier 2 (Enhanced Insights)" : "Tier 3 (Territory Accelerator)";
+            addActivityLog(`Upgraded to Skemp ${tierName} (${cost} LP)`);
+            
+            updateUI();
+        }
+
+        function fireLowestPerformer() {
+            if (gameState.lp < 1) {
+                alert("Need at least 1 LP to fire.");
+                return;
+            }
+            
+            // Find lowest performer (simple average of stats)
+            let lowestIndex = 0;
+            let lowestScore = 999;
+            
+            gameState.team.forEach((rep, i) => {
+                const score = (rep.charisma + rep.efficiency + rep.resilience + rep.knowledge) / 4;
+                if (score < lowestScore && rep.type !== 'cs') { // Don't fire CS automatically
+                    lowestScore = score;
+                    lowestIndex = i;
+                }
+            });
+            
+            const rep = gameState.team[lowestIndex];
+            if (confirm(`Fire ${rep.name} (lowest performer)?`)) {
+                gameState.lp -= 1;
+                gameState.team.forEach(r => r.morale = Math.max(40, r.morale - 8));
+                addActivityLog(`Fired lowest performer: ${rep.name}`);
+                gameState.team.splice(lowestIndex, 1);
+                updateUI();
+            }
+        }
+
+        function endTurn() {
+            // Simulate the month
+            calculateMonthlyResults();
+            
+            gameState.turn++;
+            
+            // Clear temporary bonuses
+            if (gameState.tempFieldBonus) delete gameState.tempFieldBonus;
+            
+            // Age ramping reps
+            gameState.team.forEach(rep => {
+                if (rep.rampTurns > 0) rep.rampTurns--;
+            });
+            
+            addActivityLog(`=== END OF MONTH ${gameState.turn - 1} ===`);
+            
+            updateUI();
+            
+            // Auto-save
+            localStorage.setItem('midwestforge_save', JSON.stringify(gameState));
+            
+            // Show report
+            setTimeout(() => {
+                switchSection('reports');
+                generateFullReport();
+            }, 600);
+        }
+
+        function generateFullReport() {
+            const container = document.getElementById('report-content');
+            
+            let html = `
+                <div class="mb-6">
+                    <div class="flex justify-between items-end border-b border-slate-700 pb-3">
+                        <div>
+                            <div class="text-xs text-slate-400">MONTHLY REPORT</div>
+                            <div class="text-3xl font-semibold">Month ${gameState.turn}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-emerald-400 text-xl font-mono">+$${(gameState.newARRThisMonth / 1000).toFixed(0)}K</div>
+                            <div class="text-xs text-slate-400">New ARR</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div>
+                        <div class="text-xs text-slate-400">MARKET SHARE</div>
+                        <div class="text-4xl font-semibold text-emerald-400">${gameState.marketShare.toFixed(1)}%</div>
+                        <div class="text-xs text-emerald-500">+${(gameState.marketShare - 12.4).toFixed(1)}% since start</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">TOTAL ARR</div>
+                        <div class="text-4xl font-semibold">$${(gameState.arr / 1000000).toFixed(2)}M</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-400">OVERMAN SHARE</div>
+                        <div class="text-4xl font-semibold text-red-400">${gameState.overmanShare}%</div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-3 text-sm">KEY INSIGHTS</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex gap-x-2"><span class="text-emerald-400">•</span> Retention at <strong>${gameState.retention}%</strong> — ${gameState.retention > 90 ? 'Excellent' : 'Room for improvement'}</li>
+                        <li class="flex gap-x-2"><span class="text-emerald-400">•</span> NPS: <strong>${gameState.nps}</strong> (${gameState.nps > 50 ? 'Strong loyalty' : 'Needs attention'})</li>
+                        <li class="flex gap-x-2"><span class="text-emerald-400">•</span> Leadership Points: <strong>${gameState.lp}</strong></li>
+                    </ul>
+                </div>
+                
+                <div class="text-xs text-slate-400 border-t border-slate-700 pt-4">
+                    Next special event: ${gameState.turn < 4 ? 'Trade Show (Turn 4)' : gameState.turn < 8 ? 'Board Meeting (Turn 8)' : 'Annual Kickoff (Turn 12)'}
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function switchSection(section) {
+            // Hide all
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            // Show target
+            document.getElementById(section).classList.add('active');
+            
+            // Update nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active');
+                if (btn.getAttribute('data-section') === section) {
+                    btn.classList.add('nav-active');
+                }
+            });
+            
+            // Special handling
+            if (section === 'reports') {
+                generateFullReport();
+            }
+        }
+
+        function addActivityLog(message) {
+            gameState.activityLog.push(message);
+            if (gameState.activityLog.length > 12) gameState.activityLog.shift();
+        }
+
+        function checkWinCondition() {
+            const modal = document.getElementById('event-modal');
+            const content = document.getElementById('event-content');
+            
+            let resultHTML = '';
+            let title = '';
+            let color = '';
+            
+            if (gameState.marketShare >= 55) {
+                title = 'VICTORY — MARKET LEADER';
+                color = 'emerald';
+                resultHTML = `
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-trophy text-6xl text-emerald-400 mb-4"></i>
+                        <h3 class="text-3xl font-bold text-emerald-400">CONGRATULATIONS!</h3>
+                        <p class="mt-3 text-lg">You have taken leading market share in Iowa.</p>
+                        <div class="mt-6 text-sm bg-emerald-950 border border-emerald-700 rounded-2xl p-4">
+                            Final Market Share: <span class="font-mono text-xl">${gameState.marketShare}%</span><br>
+                            Total ARR: <span class="font-mono">$${(gameState.arr / 1000000).toFixed(2)}M</span><br>
+                            Leadership Points: <span class="font-mono">${gameState.lp}</span>
+                        </div>
+                        <button onclick="restartGame()" class="mt-6 px-8 py-3 bg-emerald-600 hover:bg-emerald-700 rounded-2xl font-medium">PLAY AGAIN</button>
+                    </div>
+                `;
+            } else if (gameState.marketShare >= 40) {
+                title = 'SOLID PERFORMANCE';
+                color = 'amber';
+                resultHTML = `
+                    <div class="text-center py-4">
+                        <h3 class="text-3xl font-bold">Strong Run</h3>
+                        <p class="mt-2">You grew significantly but fell short of market leadership.</p>
+                        <div class="mt-6 text-sm">Final Share: ${gameState.marketShare}% • ARR: $${(gameState.arr / 1000000).toFixed(2)}M</div>
+                        <button onclick="restartGame()" class="mt-6 px-8 py-3 bg-amber-600 hover:bg-amber-700 rounded-2xl font-medium">TRY AGAIN</button>
+                    </div>
+                `;
+            } else {
+                title = 'GAME OVER';
+                color = 'red';
+                resultHTML = `
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-times-circle text-6xl text-red-400 mb-4"></i>
+                        <h3 class="text-3xl font-bold text-red-400">The Board Has Decided</h3>
+                        <p class="mt-3">You did not achieve the growth targets. Dave Overman remains dominant.</p>
+                        <button onclick="restartGame()" class="mt-6 px-8 py-3 bg-red-600 hover:bg-red-700 rounded-2xl font-medium">RESTART SIMULATION</button>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = resultHTML;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function restartGame() {
+            localStorage.removeItem('midwestforge_save');
+            location.reload();
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('midwestforge_save');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                // Merge to preserve structure
+                Object.assign(gameState, parsed);
+                
+                // Rebuild missing fields if needed
+                if (!gameState.activityLog) gameState.activityLog = [];
+            } else {
+                // First time setup
+                addActivityLog("Welcome to MidwestForge. You have been hired to expand into Iowa.");
+                addActivityLog("Overman Industries currently dominates with 65% market share.");
+                addActivityLog("Your goal: Take the lead within 5 years (20 months).");
+            }
+            
+            updateUI();
+            
+            // Initial territory assignment (if not loaded)
+            if (!gameState.team[0].assignedTerritory) {
+                gameState.team[0].assignedTerritory = 1;
+                gameState.team[1].assignedTerritory = 2;
+                gameState.team[2].assignedTerritory = 5;
+                gameState.team[3].assignedTerritory = 7;
+            }
+        }
+
+        function initializeGame() {
+            // Tailwind script already loaded via CDN
+            loadGame();
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === '/' && document.activeElement.tagName === 'BODY') {
+                    e.preventDefault();
+                    switchSection('decisions');
+                }
+                if (e.key.toLowerCase() === 'e' && e.metaKey) {
+                    e.preventDefault();
+                    endTurn();
+                }
+            });
+            
+            // Initial territory assignment visual
+            setTimeout(() => {
+                updateTerritoriesGrid();
+            }, 300);
+            
+            // Easter egg hint
+            console.log('%c[MidwestForge] Tip: Press E + Cmd/Ctrl to end turn quickly', 'color:#64748b');
+        }
+
+        // Boot the game
+        window.onload = initializeGame;
+        
+        // Make some functions global for console debugging if needed
+        window.MF_DEBUG = { gameState, endTurn, updateUI };
+    </script>
+</body>
+</html>
